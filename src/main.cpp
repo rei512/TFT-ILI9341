@@ -1,442 +1,410 @@
-/***************************************************
-  This is our GFX example for the Adafruit ILI9341 Breakout and Shield
-  ----> http://www.adafruit.com/products/1651
 
-  Check out the links above for our tutorials and wiring diagrams
-  These displays use SPI to communicate, 4 or 5 pins are required to
-  interface (RST is optional)
-  Adafruit invests time and resources providing this open source code,
-  please support Adafruit and open-source hardware by purchasing
-  products from Adafruit!
+// ※  もし対応機種を ArduinoIDE以外の環境で使用する場合や、
+// 対応機種がボードマネージャに無い場合 ( TTGO T-Wristband や ESP-WROVER-KIT等 ) は、
+// LovyanGFX.hppのincludeより前に、define LGFX_～ の定義を記述してください。
 
-  Written by Limor Fried/Ladyada for Adafruit Industries.
-  MIT license, all text above must be included in any redistribution
- ****************************************************/
+// #define LGFX_M5STACK                       // M5Stack M5Stack Basic / Gray / Go / Fire
+// #define LGFX_M5STACK_CORE2                 // M5Stack M5Stack Core2
+// #define LGFX_M5STACK_COREINK               // M5Stack M5Stack CoreInk
+// #define LGFX_M5STICK_C                     // M5Stack M5Stick C / CPlus
+// #define LGFX_M5PAPER                       // M5Stack M5Paper
+// #define LGFX_M5TOUGH                       // M5Stack M5Tough
+// #define LGFX_M5ATOMS3                      // M5Stack M5ATOMS3
+// #define LGFX_ODROID_GO                     // ODROID-GO
+// #define LGFX_TTGO_TS                       // TTGO TS
+// #define LGFX_TTGO_TWATCH                   // TTGO T-Watch
+// #define LGFX_TTGO_TWRISTBAND               // TTGO T-Wristband
+// #define LGFX_TTGO_TDISPLAY                 // TTGO T-Display
+// #define LGFX_DDUINO32_XS                   // DSTIKE D-duino-32 XS
+// #define LGFX_LOLIN_D32_PRO                 // LoLin D32 Pro
+// #define LGFX_LOLIN_S3_PRO                  // LoLin S3 Pro
+// #define LGFX_ESP_WROVER_KIT                // Espressif ESP-WROVER-KIT
+// #define LGFX_ESP32_S3_BOX                  // Espressif ESP32-S3-BOX
+// #define LGFX_ESP32_S3_BOX_LITE             // Espressif ESP32-S3-BOX Lite
+// #define LGFX_WIFIBOY_PRO                   // WiFiBoy Pro
+// #define LGFX_WIFIBOY_MINI                  // WiFiBoy mini
+// #define LGFX_MAKERFABS_TOUCHCAMERA         // Makerfabs Touch with Camera
+// #define LGFX_MAKERFABS_MAKEPYTHON          // Makerfabs MakePython
+// #define LGFX_MAKERFABS_TFT_TOUCH_SPI       // Makerfabs TFT Touch SPI
+// #define LGFX_MAKERFABS_TFT_TOUCH_PARALLEL16// Makerfabs TFT Touch Parallel 16
+// #define LGFX_WT32_SC01                     // Seeed WT32-SC01
+// #define LGFX_WIO_TERMINAL                  // Seeed Wio Terminal
+// #define LGFX_PYBADGE                       // Adafruit PyBadge
+// #define LGFX_FUNHOUSE                      // Adafruit FunHouse
+// #define LGFX_FEATHER_ESP32_S2_TFT          // Adafruit Feather ESP32 S2 TFT
+// #define LGFX_FEATHER_ESP32_S3_TFT          // Adafruit Feather ESP32 S3 TFT
+// #define LGFX_ESPBOY                        // ESPboy
+// #define LGFX_WYWY_ESP32S3_HMI_DEVKIT       // wywy ESP32S3 HMI DevKit
+// #define LGFX_SUNTON_ESP32_2432S028         // Sunton ESP32 2432S028
 
-#include <Adafruit_GFX.h> // Core graphics library
-#include <SPI.h>
-#include <Adafruit_ILI9341.h>
+  // #define LGFX_AUTODETECT // 自動認識 (D-duino-32 XS, WT32-SC01, PyBadge はパネルID読取りが出来ないため自動認識の対象から外れています)
 
-#define VCC 13
+// 複数機種の定義を行うか、LGFX_AUTODETECTを定義することで、実行時にボードを自動認識します。
 
-#define RESET 14
-#define DC 27
 
-#define MISO 32
-#define MOSI 26
-#define SCK 25
-#define CS 12
+// ヘッダをincludeします。
+#include <LovyanGFX.hpp>
 
-#define LED 33
+// #include <LGFX_AUTODETECT.hpp>  // クラス"LGFX"を用意します
+// #include <lgfx_user/LGFX_ESP32_sample.hpp> // またはユーザ自身が用意したLGFXクラスを準備します
+#include "config_gfx.hpp"
 
-// For the Adafruit shield, these are the default.
-#define TFT_DC 9
-#define TFT_CS 10
 
-// Use hardware SPI (on Uno, #13, #12, #11) and the above for CS/DC
-Adafruit_ILI9341 tft = Adafruit_ILI9341(&SPI, DC, CS, RESET);
-// If using the breakout, change pins as desired
-// Adafruit_ILI9341 tft = Adafruit_ILI9341(TFT_CS, TFT_DC, TFT_MOSI, TFT_CLK, TFT_RST, TFT_MISO);
+// // 準備したクラスのインスタンスを作成します。
+// LGFX display;
 
-// プロトタイプ宣言
-unsigned long testFillScreen();
-unsigned long testText();
-unsigned long testLines(uint16_t color);
-unsigned long testFastLines(uint16_t color1, uint16_t color2);
-unsigned long testRects(uint16_t color);
-unsigned long testFilledRects(uint16_t color1, uint16_t color2);
-unsigned long testFilledCircles(uint8_t radius, uint16_t color);
-unsigned long testCircles(uint8_t radius, uint16_t color);
-unsigned long testTriangles();
-unsigned long testFilledTriangles();
-unsigned long testRoundRects();
-unsigned long testFilledRoundRects();
+// void setup(void)
+// {
+//   delay(1000);
+//   ESP_LOGI("SETUP","start");
+//   // SPIバスとパネルの初期化を実行すると使用可能になります。
+//   display.init();
 
-void setup()
+//   display.setTextSize((std::max(display.width(), display.height()) + 255) >> 8);
+
+//   // タッチが使用可能な場合のキャリブレーションを行います。（省略可）
+//   if (display.touch())
+//   {
+//     if (display.width() < display.height()) display.setRotation(display.getRotation() ^ 1);
+
+//     // 画面に案内文章を描画します。
+//     display.setTextDatum(textdatum_t::middle_center);
+//     display.drawString("touch the arrow marker.", display.width()>>1, display.height() >> 1);
+//     display.setTextDatum(textdatum_t::top_left);
+
+//     // タッチを使用する場合、キャリブレーションを行います。画面の四隅に表示される矢印の先端を順にタッチしてください。
+//     std::uint16_t fg = TFT_WHITE;
+//     std::uint16_t bg = TFT_BLACK;
+//     if (display.isEPD()) std::swap(fg, bg);
+//     display.calibrateTouch(nullptr, fg, bg, std::max(display.width(), display.height()) >> 3);
+//   }
+
+//   display.fillScreen(TFT_BLACK);
+// }
+
+// uint32_t count = ~0;
+// void loop(void)
+// {
+//   display.startWrite();
+//   display.setRotation(++count & 7);
+//   display.setColorDepth((count & 8) ? 16 : 24);
+
+//   display.setTextColor(TFT_WHITE);
+//   display.drawNumber(display.getRotation(), 16, 0);
+
+//   display.setTextColor(0xFF0000U);
+//   display.drawString("R", 30, 16);
+//   display.setTextColor(0x00FF00U);
+//   display.drawString("G", 40, 16);
+//   display.setTextColor(0x0000FFU);
+//   display.drawString("B", 50, 16);
+
+//   display.drawRect(30,30,display.width()-60,display.height()-60,count*7);
+//   display.drawFastHLine(0, 0, 10);
+
+//   display.endWrite();
+
+//   int32_t x, y;
+//   if (display.getTouch(&x, &y)) {
+//     display.fillRect(x-2, y-2, 5, 5, count*7);
+//   }
+// }
+
+
+static LGFX lcd;                 // LGFXのインスタンスを作成。
+static LGFX_Sprite sprite(&lcd); // スプライトを使う場合はLGFX_Spriteのインスタンスを作成。
+
+// もし現在 TFT_eSPI を使用中で、ソースをなるべく変更したくない場合は、こちらのヘッダを利用できます。
+// #include <LGFX_TFT_eSPI.hpp>
+// static TFT_eSPI lcd;               // TFT_eSPIがLGFXの別名として定義されます。
+// static TFT_eSprite sprite(&lcd);   // TFT_eSpriteがLGFX_Spriteの別名として定義されます。
+
+
+// 対応機種に無い構成で使う場合は、 examples/HowToUse/2_user_setting.ino を参照してください。
+// また設定例はsrc/lgfx_userフォルダにもあります。
+
+
+void setup(void)
 {
-  Serial.begin(9600);
-  Serial.println("ILI9341 Test!");
-  pinMode(VCC, OUTPUT);
-  digitalWrite(VCC, HIGH);
+  delay(1000);
+  ESP_LOGI("SETUP","start");
+// 最初に初期化関数を呼び出します。
+  lcd.init();
 
-  pinMode(LED, OUTPUT);
-  digitalWrite(LED, HIGH);
 
-  pinMode(RESET, OUTPUT);
-  digitalWrite(RESET, HIGH);
+// 回転方向を 0～3 の4方向から設定します。(4～7を使用すると上下反転になります。)
+  lcd.setRotation(1);
 
-  // SPIピン設定
-  SPI.begin(SCK, MISO, MOSI, CS);
 
-  tft.begin();
+// バックライトの輝度を 0～255 の範囲で設定します。
+  lcd.setBrightness(255);
 
-  // read diagnostics (optional but can help debug problems)
-  uint8_t x = tft.readcommand8(ILI9341_RDMODE);
-  Serial.print("Display Power Mode: 0x");
-  Serial.println(x, HEX);
-  x = tft.readcommand8(ILI9341_RDMADCTL);
-  Serial.print("MADCTL Mode: 0x");
-  Serial.println(x, HEX);
-  x = tft.readcommand8(ILI9341_RDPIXFMT);
-  Serial.print("Pixel Format: 0x");
-  Serial.println(x, HEX);
-  x = tft.readcommand8(ILI9341_RDIMGFMT);
-  Serial.print("Image Format: 0x");
-  Serial.println(x, HEX);
-  x = tft.readcommand8(ILI9341_RDSELFDIAG);
-  Serial.print("Self Diagnostic: 0x");
-  Serial.println(x, HEX);
 
-  Serial.println(F("Benchmark                Time (microseconds)"));
-  delay(10);
-  Serial.print(F("Screen fill              "));
-  Serial.println(testFillScreen());
-  delay(500);
+// 必要に応じてカラーモードを設定します。（初期値は16）
+// 16の方がSPI通信量が少なく高速に動作しますが、赤と青の諧調が5bitになります。
+// 24の方がSPI通信量が多くなりますが、諧調表現が綺麗になります。
+//lcd.setColorDepth(16);  // RGB565の16ビットに設定
+  lcd.setColorDepth(24);  // RGB888の24ビットに設定(表示される色数はパネル性能によりRGB666の18ビットになります)
 
-  Serial.print(F("Text                     "));
-  Serial.println(testText());
-  delay(3000);
 
-  Serial.print(F("Lines                    "));
-  Serial.println(testLines(ILI9341_CYAN));
-  delay(500);
+// 基本的な図形の描画関数は以下の通りです。
+/*
+  fillScreen    (                color);  // 画面全体の塗り潰し
+  drawPixel     ( x, y         , color);  // 点
+  drawFastVLine ( x, y   , h   , color);  // 垂直線
+  drawFastHLine ( x, y, w      , color);  // 水平線
+  drawRect      ( x, y, w, h   , color);  // 矩形の外周
+  fillRect      ( x, y, w, h   , color);  // 矩形の塗り
+  drawRoundRect ( x, y, w, h, r, color);  // 角丸の矩形の外周
+  fillRoundRect ( x, y, w, h, r, color);  // 角丸の矩形の塗り
+  drawCircle    ( x, y      , r, color);  // 円の外周
+  fillCircle    ( x, y      , r, color);  // 円の塗り
+  drawEllipse   ( x, y, rx, ry , color);  // 楕円の外周
+  fillEllipse   ( x, y, rx, ry , color);  // 楕円の塗り
+  drawLine      ( x0, y0, x1, y1        , color); // ２点間の直線
+  drawTriangle  ( x0, y0, x1, y1, x2, y2, color); // ３点間の三角形の外周
+  fillTriangle  ( x0, y0, x1, y1, x2, y2, color); // ３点間の三角形の塗り
+  drawBezier    ( x0, y0, x1, y1, x2, y2, color); // ３点間のベジエ曲線
+  drawBezier    ( x0, y0, x1, y1, x2, y2, x3, y3, color); // ４点間のベジエ曲線
+  drawArc       ( x, y, r0, r1, angle0, angle1, color);   // 円弧の外周
+  fillArc       ( x, y, r0, r1, angle0, angle1, color);   // 円弧の塗り
+*/
 
-  Serial.print(F("Horiz/Vert Lines         "));
-  Serial.println(testFastLines(ILI9341_RED, ILI9341_BLUE));
-  delay(500);
 
-  Serial.print(F("Rectangles (outline)     "));
-  Serial.println(testRects(ILI9341_GREEN));
-  delay(500);
+// 例えばdrawPixelで点を書く場合は、引数は X座標,Y座標,色 の３つ。
+  lcd.drawPixel(0, 0, 0xFFFF); // 座標0:0に白の点を描画
 
-  Serial.print(F("Rectangles (filled)      "));
-  Serial.println(testFilledRects(ILI9341_YELLOW, ILI9341_MAGENTA));
-  delay(500);
 
-  Serial.print(F("Circles (filled)         "));
-  Serial.println(testFilledCircles(10, ILI9341_MAGENTA));
+// カラーコードを生成する関数が用意されており、色の指定に使用できます。
+// 引数は、赤,緑,青をそれぞれ 0～255で指定します。
+// 色情報の欠落を防ぐため、color888を使う事を推奨します。
+  lcd.drawFastVLine(2, 0, 100, lcd.color888(255,   0,   0)); // 赤で垂直の線を描画
+  lcd.drawFastVLine(4, 0, 100, lcd.color565(  0, 255,   0)); // 緑で垂直の線を描画
+  lcd.drawFastVLine(6, 0, 100, lcd.color332(  0,   0, 255)); // 青で垂直の線を描画
 
-  Serial.print(F("Circles (outline)        "));
-  Serial.println(testCircles(10, ILI9341_WHITE));
-  delay(500);
 
-  Serial.print(F("Triangles (outline)      "));
-  Serial.println(testTriangles());
-  delay(500);
+// カラーコード生成関数を使用しない場合は以下のようになります。
+// RGB888 24ビットで指定 uint32_t型
+// RGB565 16ビットで指定 uint16_t型、int32_t型
+// RGB332  8ビットで指定 uint8_t型
 
-  Serial.print(F("Triangles (filled)       "));
-  Serial.println(testFilledTriangles());
-  delay(500);
+// uint32_t型を使用すると、RGB888の24ビットとして扱われます。
+// 16進数2桁で赤緑青の順に記述できます。
+// uint32_t型の変数を使うか、末尾にUを付けるか、uint32_t型にキャストして使用します。
+  uint32_t red = 0xFF0000;
+  lcd.drawFastHLine(0, 2, 100, red);            // 赤で水平の線を描画
+  lcd.drawFastHLine(0, 4, 100, 0x00FF00U);      // 緑で水平の線を描画
+  lcd.drawFastHLine(0, 6, 100, (uint32_t)0xFF); // 青で水平の線を描画
 
-  Serial.print(F("Rounded rects (outline)  "));
-  Serial.println(testRoundRects());
-  delay(500);
 
-  Serial.print(F("Rounded rects (filled)   "));
-  Serial.println(testFilledRoundRects());
-  delay(500);
+// uint16_t型およびint32_t型を使用すると、RGB565の16ビットとして扱われます。
+// 特別な書き方をしない場合はint32_t型として扱われるので、この方式になります。
+// （AdafruitGFX や TFT_eSPI との互換性のために、このようにしています。）
+  uint16_t green = 0x07E0;
+  lcd.drawRect(10, 10, 50, 50, 0xF800);         // 赤で矩形の外周を描画
+  lcd.drawRect(12, 12, 50, 50, green);          // 緑で矩形の外周を描画
+  lcd.drawRect(14, 14, 50, 50, (uint16_t)0x1F); // 青で矩形の外周を描画
 
-  Serial.println(F("Done!"));
+
+// int8_t型、uint8_t型を使用すると、RGB332の8ビットとして扱われます。
+  uint8_t blue = 0x03;
+  lcd.fillRect(20, 20, 20, 20, (uint8_t)0xE0);  // 赤で矩形の塗りを描画
+  lcd.fillRect(30, 30, 20, 20, (uint8_t)0x1C);  // 緑で矩形の塗りを描画
+  lcd.fillRect(40, 40, 20, 20, blue);           // 青で矩形の塗りを描画
+
+
+// 描画関数の引数の色は省略できます。
+// 省略した場合、setColor関数で設定した色 または最後に使用した色を描画色として使用します。
+// 同じ色で繰り返し描画する場合は、省略した方がわずかに速く動作します。
+  lcd.setColor(0xFF0000U);                        // 描画色に赤色を指定
+  lcd.fillCircle ( 40, 80, 20    );               // 赤色で円の塗り
+  lcd.fillEllipse( 80, 40, 10, 20);               // 赤色で楕円の塗り
+  lcd.fillArc    ( 80, 80, 20, 10, 0, 90);        // 赤色で円弧の塗り
+  lcd.fillTriangle(80, 80, 60, 80, 80, 60);       // 赤色で三角の塗り
+  lcd.setColor(0x0000FFU);                        // 描画色に青色を指定
+  lcd.drawCircle ( 40, 80, 20    );               // 青色で円の外周
+  lcd.drawEllipse( 80, 40, 10, 20);               // 青色で楕円の外周
+  lcd.drawArc    ( 80, 80, 20, 10, 0, 90);        // 青色で円弧の外周
+  lcd.drawTriangle(60, 80, 80, 80, 80, 60);       // 青色で三角の外周
+  lcd.setColor(0x00FF00U);                        // 描画色に緑色を指定
+  lcd.drawBezier( 60, 80, 80, 80, 80, 60);        // 緑色で二次ベジエ曲線
+  lcd.drawBezier( 60, 80, 80, 20, 20, 80, 80, 60);// 緑色で三次ベジエ曲線
+
+// グラデーションの線を描画するdrawGradientLine は色の指定を省略できません。
+  lcd.drawGradientLine( 0, 80, 80, 0, 0xFF0000U, 0x0000FFU);// 赤から青へのグラデーション直線
+
+  delay(1000);
+
+// clearまたはfillScreenで画面全体を塗り潰せます。
+// fillScreenはfillRectの画面全体を指定したのと同じで、色の指定は描画色の扱いになります。
+  lcd.fillScreen(0xFFFFFFu);  // 白で塗り潰し
+  lcd.setColor(0x00FF00u);    // 描画色に緑色を指定
+  lcd.fillScreen();           // 緑で塗り潰し
+
+// clearは描画系の関数とは別で背景色という扱いで色を保持しています。
+// 背景色は出番が少ないですが、スクロール機能使用時の隙間を塗る色としても使用されます。
+  lcd.clear(0xFFFFFFu);       // 背景色に白を指定して塗り潰し
+  lcd.setBaseColor(0x000000u);// 背景色に黒を指定
+  lcd.clear();                // 黒で塗り潰し
+
+
+// SPIバスの確保と解放は描画関数を呼び出した時に自動的に行われますが、
+// 描画スピードを重視する場合は、描画処理の前後に startWriteとendWriteを使用します。
+// SPIバスの確保と解放が抑制され、速度が向上します。
+// 電子ペーパー(EPD)の場合、startWrite()以降の描画は、endWrite()を呼ぶ事で画面に反映されます。
+  lcd.drawLine(0, 1, 39, 40, red);       // SPIバス確保、線を描画、SPIバス解放
+  lcd.drawLine(1, 0, 40, 39, blue);      // SPIバス確保、線を描画、SPIバス解放
+  lcd.startWrite();                      // SPIバス確保
+  lcd.drawLine(38, 0, 0, 38, 0xFFFF00U); // 線を描画
+  lcd.drawLine(39, 1, 1, 39, 0xFF00FFU); // 線を描画
+  lcd.drawLine(40, 2, 2, 40, 0x00FFFFU); // 線を描画
+  lcd.endWrite();                        // SPIバス解放
+
+
+// startWriteとendWriteは呼出し回数を内部でカウントしており、
+// 繰り返し呼び出した場合は最初と最後のみ動作します。
+// startWriteとendWriteは必ず対になるように使用してください。
+// (SPIバスを占有して構わない場合は、最初にstartWriteを一度呼び、endWriteしない使い方も可能です。)
+  lcd.startWrite();     // カウント+1、SPIバス確保
+  lcd.startWrite();     // カウント+1
+  lcd.startWrite();     // カウント+1
+  lcd.endWrite();       // カウント-1
+  lcd.endWrite();       // カウント-1
+  lcd.endWrite();       // カウント-1、SPIバス解放
+  lcd.endWrite();       // 何もしない
+// なお過剰にendWriteを呼び出した場合は何も行わず、カウントがマイナスになることもありません。
+
+
+// startWriteのカウントの状態に依らず、強制的にSPIバスを解放・確保したい場合は、
+// endTransaction・beginTransactionを使用します。
+// カウントはクリアされないので、辻褄が合わなくならないよう注意してください。
+  lcd.startWrite();       // カウント+1、SPIバス確保
+  lcd.startWrite();       // カウント+1
+  lcd.drawPixel(0, 0);    // 描画
+  lcd.endTransaction();   // SPIバス解放
+  // ここで他のSPIデバイスの使用が可能
+  // 同じSPIバスの別のデバイス(SDカード等)を使う場合、
+  // 必ずSPIバスが解放された状態で行ってください。
+  lcd.beginTransaction(); // SPIバスの確保
+  lcd.drawPixel(0, 0);    // 描画
+  lcd.endWrite();         // カウント-1
+  lcd.endWrite();         // カウント-1、SPIバス解放
+
+
+
+// drawPixelとは別に、writePixelという点を描画する関数があります。
+// drawPixelは必要に応じてSPIバスの確保を行うのに対し、
+// writePixelはSPIバスの状態をチェックしません。
+  lcd.startWrite();  // SPIバス確保
+  for (uint32_t x = 0; x < 128; ++x) {
+    for (uint32_t y = 0; y < 128; ++y) {
+      lcd.writePixel(x, y, lcd.color888( x*2, x + y, y*2));
+    }
+  }
+  lcd.endWrite();    // SPIバス解放
+// 名前が write～ で始まる関数は全て明示的にstartWriteを呼び出しておく必要があります。
+// writePixel、writeFastVLine、writeFastHLine、writeFillRect が該当します。
+
+  delay(1000);
+
+// スプライト（オフスクリーン）への描画も同様の描画関数が使えます。
+// 最初にスプライトの色深度をsetColorDepthで指定します。（省略した場合は16として扱われます。）
+//sprite.setColorDepth(1);   // 1ビット( 2色)パレットモードに設定
+//sprite.setColorDepth(2);   // 2ビット( 4色)パレットモードに設定
+//sprite.setColorDepth(4);   // 4ビット(16色)パレットモードに設定
+//sprite.setColorDepth(8);   // RGB332の8ビットに設定
+//sprite.setColorDepth(16);  // RGB565の16ビットに設定
+  sprite.setColorDepth(24);  // RGB888の24ビットに設定
+
+
+// ※ setColorDepth(8);を設定後に createPalette()を呼ぶ事で、256色パレットモードになります
+// sprite.createPalette();
+
+
+// createSpriteで幅と高さを指定してメモリを確保します。
+// 消費するメモリは色深度と面積に比例します。大きすぎるとメモリ確保に失敗しますので注意してください。
+  sprite.createSprite(65, 65); // 幅65、高さ65でスプライトを作成。
+
+  for (uint32_t x = 0; x < 64; ++x) {
+    for (uint32_t y = 0; y < 64; ++y) {
+      sprite.drawPixel(x, y, lcd.color888(3 + x*4, (x + y)*2, 3 + y*4));  // スプライトに描画
+    }
+  }
+  sprite.drawRect(0, 0, 65, 65, 0xFFFF);
+
+// 作成したスプライトはpushSpriteで任意の座標に出力できます。
+// 出力先はインスタンス作成時に引数で渡したLGFXになります。
+  sprite.pushSprite(64, 0);        // lcdの座標64,0にスプライトを描画
+
+// spriteのインスタンス作成時に描画先のポインタを渡していない場合や、
+// 複数のLGFXがある場合などは、出力先を第一引数に指定してpushSpriteすることもできます。
+  sprite.pushSprite(&lcd, 0, 64);  // lcdの座標0,64にスプライトを描画
+
+  delay(1000);
+
+  // pushRotateZoomでスプライトを回転拡大縮小して描画できます。
+  // setPivotで設定した座標が回転中心として扱われ、描画先の座標に回転中心が位置するように描画されます。
+  sprite.setPivot(32, 32);    // 座標32,32を中心として扱う
+  int32_t center_x = lcd.width()/2;
+  int32_t center_y = lcd.height()/2;
+  lcd.startWrite();
+  for (int angle = 0; angle <= 360; ++angle) {
+    sprite.pushRotateZoom(center_x, center_y, angle, 2.5, 3); // 画面中心に角度angle、幅2.5倍、高さ3倍で描画
+
+    if ((angle % 36) == 0) lcd.display(); // 電子ペーパーの場合の表示更新を 36回に一度行う
+  }
+  lcd.endWrite();
+
+  delay(1000);
+
+  // 使用しなくなったスプライトのメモリを解放するには deleteSprite を使用します。
+  sprite.deleteSprite();
+
+  // deleteSprite の後でも、同じインスタンスの再利用が可能です。
+  sprite.setColorDepth(4);     // 4ビット(16色)パレットモードに設定
+  sprite.createSprite(65, 65);
+
+  // パレットモードのスプライトでは、描画関数の引数の色をパレット番号として扱います。
+  // pushSprite等で描画する際に、パレットを参照して実際の描画色が決まります。
+
+  // 4ビット(16色)パレットモードの場合、パレット番号は0～15が使用可能です。
+  // パレットの初期色は、0が黒,末尾のパレットが白で、0から末尾にかけてグラデーションになっています。
+  // パレットの色を設定するには setPaletteColor を使用します。
+  sprite.setPaletteColor(1, 0x0000FFU);    // パレット1番を青に設定
+  sprite.setPaletteColor(2, 0x00FF00U);    // パレット2番を緑に設定
+  sprite.setPaletteColor(3, 0xFF0000U);    // パレット3番を赤に設定
+
+  sprite.fillRect(10, 10, 45, 45, 1);             // パレット1番で矩形の塗り
+  sprite.fillCircle(32, 32, 22, 2);               // パレット2番で円の塗り
+  sprite.fillTriangle(32, 12, 15, 43, 49, 43, 3); // パレット3番で三角の塗り
+
+  // pushSpriteの最後の引数で、描画しない色を指定することができます。
+  sprite.pushSprite( 0,  0, 0);  // パレット0を透過扱いでスプライトを描画
+  sprite.pushSprite(65,  0, 1);  // パレット1を透過扱いでスプライトを描画
+  sprite.pushSprite( 0, 65, 2);  // パレット2を透過扱いでスプライトを描画
+  sprite.pushSprite(65, 65, 3);  // パレット3を透過扱いでスプライトを描画
+
+  delay(5000);
+
+  lcd.startWrite(); // ここでstartWrite()することで、SPIバスを占有したままにする。
 }
 
 void loop(void)
 {
-  for (uint8_t rotation = 0; rotation < 4; rotation++)
-  {
-    tft.setRotation(rotation);
-    testText();
-    delay(1000);
-  }
-}
+  static int count = 0;
+  static int a = 0;
+  static int x = 0;
+  static int y = 0;
+  static float zoom = 3;
+  ++count;
+  if ((a += 1) >= 360) a -= 360;
+  if ((x += 2) >= lcd.width()) x -= lcd.width();
+  if ((y += 1) >= lcd.height()) y -= lcd.height();
+  sprite.setPaletteColor(1, lcd.color888( 0, 0, count & 0xFF));
+  sprite.setPaletteColor(2, lcd.color888( 0,~count & 0xFF, 0));
+  sprite.setPaletteColor(3, lcd.color888( count & 0xFF, 0, 0));
 
-unsigned long testFillScreen()
-{
-  unsigned long start = micros();
-  tft.fillScreen(ILI9341_BLACK);
-  yield();
-  tft.fillScreen(ILI9341_RED);
-  yield();
-  tft.fillScreen(ILI9341_GREEN);
-  yield();
-  tft.fillScreen(ILI9341_BLUE);
-  yield();
-  tft.fillScreen(ILI9341_BLACK);
-  yield();
-  return micros() - start;
-}
+  sprite.pushRotateZoom(x, y, a, zoom, zoom, 0);
 
-unsigned long testText()
-{
-  tft.fillScreen(ILI9341_BLACK);
-  unsigned long start = micros();
-  tft.setCursor(0, 0);
-  tft.setTextColor(ILI9341_WHITE);
-  tft.setTextSize(1);
-  tft.println("Hello World!");
-  tft.setTextColor(ILI9341_YELLOW);
-  tft.setTextSize(2);
-  tft.println(1234.56);
-  tft.setTextColor(ILI9341_RED);
-  tft.setTextSize(3);
-  tft.println(0xDEADBEEF, HEX);
-  tft.println();
-  tft.setTextColor(ILI9341_GREEN);
-  tft.setTextSize(5);
-  tft.println("Groop");
-  tft.setTextSize(2);
-  tft.println("I implore thee,");
-  tft.setTextSize(1);
-  tft.println("my foonting turlingdromes.");
-  tft.println("And hooptiously drangle me");
-  tft.println("with crinkly bindlewurdles,");
-  tft.println("Or I will rend thee");
-  tft.println("in the gobberwarts");
-  tft.println("with my blurglecruncheon,");
-  tft.println("see if I don't!");
-  return micros() - start;
-}
-
-unsigned long testLines(uint16_t color)
-{
-  unsigned long start, t;
-  int x1, y1, x2, y2,
-      w = tft.width(),
-      h = tft.height();
-
-  tft.fillScreen(ILI9341_BLACK);
-  yield();
-
-  x1 = y1 = 0;
-  y2 = h - 1;
-  start = micros();
-  for (x2 = 0; x2 < w; x2 += 6)
-    tft.drawLine(x1, y1, x2, y2, color);
-  x2 = w - 1;
-  for (y2 = 0; y2 < h; y2 += 6)
-    tft.drawLine(x1, y1, x2, y2, color);
-  t = micros() - start; // fillScreen doesn't count against timing
-
-  yield();
-  tft.fillScreen(ILI9341_BLACK);
-  yield();
-
-  x1 = w - 1;
-  y1 = 0;
-  y2 = h - 1;
-  start = micros();
-  for (x2 = 0; x2 < w; x2 += 6)
-    tft.drawLine(x1, y1, x2, y2, color);
-  x2 = 0;
-  for (y2 = 0; y2 < h; y2 += 6)
-    tft.drawLine(x1, y1, x2, y2, color);
-  t += micros() - start;
-
-  yield();
-  tft.fillScreen(ILI9341_BLACK);
-  yield();
-
-  x1 = 0;
-  y1 = h - 1;
-  y2 = 0;
-  start = micros();
-  for (x2 = 0; x2 < w; x2 += 6)
-    tft.drawLine(x1, y1, x2, y2, color);
-  x2 = w - 1;
-  for (y2 = 0; y2 < h; y2 += 6)
-    tft.drawLine(x1, y1, x2, y2, color);
-  t += micros() - start;
-
-  yield();
-  tft.fillScreen(ILI9341_BLACK);
-  yield();
-
-  x1 = w - 1;
-  y1 = h - 1;
-  y2 = 0;
-  start = micros();
-  for (x2 = 0; x2 < w; x2 += 6)
-    tft.drawLine(x1, y1, x2, y2, color);
-  x2 = 0;
-  for (y2 = 0; y2 < h; y2 += 6)
-    tft.drawLine(x1, y1, x2, y2, color);
-
-  yield();
-  return micros() - start;
-}
-
-unsigned long testFastLines(uint16_t color1, uint16_t color2)
-{
-  unsigned long start;
-  int x, y, w = tft.width(), h = tft.height();
-
-  tft.fillScreen(ILI9341_BLACK);
-  start = micros();
-  for (y = 0; y < h; y += 5)
-    tft.drawFastHLine(0, y, w, color1);
-  for (x = 0; x < w; x += 5)
-    tft.drawFastVLine(x, 0, h, color2);
-
-  return micros() - start;
-}
-
-unsigned long testRects(uint16_t color)
-{
-  unsigned long start;
-  int n, i, i2,
-      cx = tft.width() / 2,
-      cy = tft.height() / 2;
-
-  tft.fillScreen(ILI9341_BLACK);
-  n = min(tft.width(), tft.height());
-  start = micros();
-  for (i = 2; i < n; i += 6)
-  {
-    i2 = i / 2;
-    tft.drawRect(cx - i2, cy - i2, i, i, color);
-  }
-
-  return micros() - start;
-}
-
-unsigned long testFilledRects(uint16_t color1, uint16_t color2)
-{
-  unsigned long start, t = 0;
-  int n, i, i2,
-      cx = tft.width() / 2 - 1,
-      cy = tft.height() / 2 - 1;
-
-  tft.fillScreen(ILI9341_BLACK);
-  n = min(tft.width(), tft.height());
-  for (i = n; i > 0; i -= 6)
-  {
-    i2 = i / 2;
-    start = micros();
-    tft.fillRect(cx - i2, cy - i2, i, i, color1);
-    t += micros() - start;
-    // Outlines are not included in timing results
-    tft.drawRect(cx - i2, cy - i2, i, i, color2);
-    yield();
-  }
-
-  return t;
-}
-
-unsigned long testFilledCircles(uint8_t radius, uint16_t color)
-{
-  unsigned long start;
-  int x, y, w = tft.width(), h = tft.height(), r2 = radius * 2;
-
-  tft.fillScreen(ILI9341_BLACK);
-  start = micros();
-  for (x = radius; x < w; x += r2)
-  {
-    for (y = radius; y < h; y += r2)
-    {
-      tft.fillCircle(x, y, radius, color);
-    }
-  }
-
-  return micros() - start;
-}
-
-unsigned long testCircles(uint8_t radius, uint16_t color)
-{
-  unsigned long start;
-  int x, y, r2 = radius * 2,
-            w = tft.width() + radius,
-            h = tft.height() + radius;
-
-  // Screen is not cleared for this one -- this is
-  // intentional and does not affect the reported time.
-  start = micros();
-  for (x = 0; x < w; x += r2)
-  {
-    for (y = 0; y < h; y += r2)
-    {
-      tft.drawCircle(x, y, radius, color);
-    }
-  }
-
-  return micros() - start;
-}
-
-unsigned long testTriangles()
-{
-  unsigned long start;
-  int n, i, cx = tft.width() / 2 - 1,
-            cy = tft.height() / 2 - 1;
-
-  tft.fillScreen(ILI9341_BLACK);
-  n = min(cx, cy);
-  start = micros();
-  for (i = 0; i < n; i += 5)
-  {
-    tft.drawTriangle(
-        cx, cy - i,     // peak
-        cx - i, cy + i, // bottom left
-        cx + i, cy + i, // bottom right
-        tft.color565(i, i, i));
-  }
-
-  return micros() - start;
-}
-
-unsigned long testFilledTriangles()
-{
-  unsigned long start, t = 0;
-  int i, cx = tft.width() / 2 - 1,
-         cy = tft.height() / 2 - 1;
-
-  tft.fillScreen(ILI9341_BLACK);
-  start = micros();
-  for (i = min(cx, cy); i > 10; i -= 5)
-  {
-    start = micros();
-    tft.fillTriangle(cx, cy - i, cx - i, cy + i, cx + i, cy + i,
-                     tft.color565(0, i * 10, i * 10));
-    t += micros() - start;
-    tft.drawTriangle(cx, cy - i, cx - i, cy + i, cx + i, cy + i,
-                     tft.color565(i * 10, i * 10, 0));
-    yield();
-  }
-
-  return t;
-}
-
-unsigned long testRoundRects()
-{
-  unsigned long start;
-  int w, i, i2,
-      cx = tft.width() / 2 - 1,
-      cy = tft.height() / 2 - 1;
-
-  tft.fillScreen(ILI9341_BLACK);
-  w = min(tft.width(), tft.height());
-  start = micros();
-  for (i = 0; i < w; i += 6)
-  {
-    i2 = i / 2;
-    tft.drawRoundRect(cx - i2, cy - i2, i, i, i / 8, tft.color565(i, 0, 0));
-  }
-
-  return micros() - start;
-}
-
-unsigned long testFilledRoundRects()
-{
-  unsigned long start;
-  int i, i2,
-      cx = tft.width() / 2 - 1,
-      cy = tft.height() / 2 - 1;
-
-  tft.fillScreen(ILI9341_BLACK);
-  start = micros();
-  for (i = min(tft.width(), tft.height()); i > 20; i -= 6)
-  {
-    i2 = i / 2;
-    tft.fillRoundRect(cx - i2, cy - i2, i, i, i / 8, tft.color565(0, i, 0));
-    yield();
-  }
-
-  return micros() - start;
+  if ((count % 100) == 0) lcd.display(); // 電子ペーパーの場合の表示更新を 100回に一度行う
 }
